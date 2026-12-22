@@ -1,5 +1,5 @@
 __pycache__/
 *.pyc
-.ipynb_checkpoints
-*.png
-*.jpg macro_env/ *.cfg
+.ipynb_checkpoints/
+.DS_Store
+macro_env/

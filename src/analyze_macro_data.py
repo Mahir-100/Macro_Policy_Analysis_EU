@@ -1,26 +1,21 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-import os # <-- NEW: Needed for robust pathing
+import os
 
 # Set plotting style
 plt.style.use('ggplot')
 
-# --- DEFINITIVE PATH FIX ---
-# Get the directory of the current script (src/)
-# This ensures the code finds the data files even when run from the 'src' folder.
+# File paths, relative to this script
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-
-# Construct the absolute path to the data folder (../data)
 DATA_PATH = os.path.join(SCRIPT_DIR, '..', 'data')
+IMAGE_PATH = os.path.join(SCRIPT_DIR, '..', 'images')
 
-# Construct the full path to each CSV file
 FILE_IRELAND_EA = os.path.join(DATA_PATH, "ireland_ea.csv")
 FILE_INF = os.path.join(DATA_PATH, "inf.csv")
 FILE_GOV = os.path.join(DATA_PATH, "gov.csv")
-# ---------------------------
 
-# --- Common Encoding Fix ---
+# The Eurostat exports are not UTF-8
 ENCODING_FIX = 'latin-1'
 
 
@@ -65,7 +60,7 @@ plt.legend()
 plt.xticks(rotation=45, ha='right')
 plt.grid(True)
 plt.tight_layout()
-plt.savefig('GDP_Index_Plot.png')
+plt.savefig(os.path.join(IMAGE_PATH, 'GDP_Index_Plot.png'))
 plt.close()
 
 
@@ -80,7 +75,7 @@ plt.legend()
 plt.xticks(rotation=45, ha='right')
 plt.grid(True)
 plt.tight_layout()
-plt.savefig('Consumption_Index_Plot.png')
+plt.savefig(os.path.join(IMAGE_PATH, 'Consumption_Index_Plot.png'))
 plt.close()
 
 
@@ -165,13 +160,14 @@ plt.ylabel('Cumulative Core Inflation Growth (%)', fontsize=12)
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
-plt.savefig('Scatter_Plot.png')
+plt.savefig(os.path.join(IMAGE_PATH, 'Scatter_Plot.png'))
 plt.close()
 
-# --- Print Regression Results (previously missing) ---
+# Regression results
 print("\n--- Final Regression Results (INF vs. G_EXP) ---")
 print(f"Slope (Impact of G_EXP): {slope:.3f}")
 print(f"Intercept: {intercept:.3f}")
+print(f"Correlation: {np.corrcoef(gov, inf)[0, 1]:.2f} ({len(countries)} countries)")
 
 # Final success message
 print("\nPlots generated successfully: GDP_Index_Plot.png, Consumption_Index_Plot.png, Scatter_Plot.png")

@@ -1,75 +1,32 @@
-# 🇪🇺 Macro Policy Analysis: Fiscal Stimulus and Inflation in the Euro Area
+# Government Spending and Inflation in Europe, 2019 to 2022
 
-## 🎯 Executive Summary & Key Findings
+Did the European countries that increased government spending most after COVID also have the highest inflation? I used Eurostat data for 32 countries to find out.
 
-This project investigates the relationship between **cumulative government spending growth** and **core inflation** across Euro Area countries during the 2019-2022 period, a time characterized by large fiscal stimulus packages.
+**Tools:** Python (Pandas, NumPy, Matplotlib)
 
-The analysis, performed using **Python (Pandas, Matplotlib, NumPy)** and Eurostat data, yields two key findings:
+## Findings
 
-1.  **Cross-Country Correlation (Scatter Plot):** The analysis reveals a **weak, non-linear correlation** between cumulative government spending growth and cumulative core inflation, suggesting that country-specific fiscal decisions were likely not the dominant driver of inflation across the Euro Area.
-2.  **Case Study (Line Charts):** A comparison of Ireland's GDP and domestic consumption indices versus the Euro Area average clearly illustrates the impact of **MNC activity distortion** on reported GDP, justifying the choice to use consumption-based metrics for the core inflation analysis.
+**Higher spending growth did not go with higher inflation.** Between Q4 2019 and Q4 2022, the correlation between government spending growth and core inflation was -0.27, which is weak and slightly negative. Ireland had the largest spending increase (24.8%) and fairly low core inflation (7.8%). Czechia, Poland and Hungary had core inflation of over 23% with spending growth below 7%.
 
----
+![Government spending growth against core inflation](images/Scatter_Plot.png)
 
-## Key Visualizations
+This doesn't show that spending had no effect. It compares countries at one point in time and leaves out energy prices, exchange rates and other causes.
 
-The core findings are summarized in the plots below.
+**Ireland's GDP is a poor guide to its domestic economy.** By Q4 2019, Irish GDP was 68% above its 2008 level, while household consumption was only 12% above. Multinational companies booking activity in Ireland push up GDP without a matching rise in what people there spend. For comparison, euro area GDP was up 9% over the same period.
 
-### 1. Cumulative Spending vs. Core Inflation (2019 Q4 - 2022 Q4)
+| GDP | Consumption |
+|---|---|
+| ![GDP index, Ireland and euro area](images/GDP_Index_Plot.png) | ![Consumption index, Ireland and euro area](images/Consumption_Index_Plot.png) |
 
-This scatter plot shows the primary finding: a diffuse relationship between a country's fiscal expansion and its inflationary experience.
+## Data
 
-![Scatter Plot: Inflation vs. Fiscal Spending](Scatter_Plot.png)
+All figures come from Eurostat: government spending, core inflation (HICP), and GDP and consumption indexed to 100 in Q1 2008. The files in [`data/`](data) are summary extracts I prepared in Excel.
 
-### 2. Irish Case Study: GDP vs. Consumption Indices
+## Run it
 
-This comparison highlights the importance of data context and cleaning in macro analysis. Ireland's GDP index (blue line) is distorted by multinational firm activities, while the Consumption Index (red line) better reflects the domestic economy.
+```
+pip install -r requirements.txt
+python src/analyze_macro_data.py
+```
 
-| Irish GDP Index vs. Euro Area | Irish Consumption Index vs. Euro Area |
-| :---: | :---: |
-| ![Irish GDP Index Plot](GDP_Index_Plot.png) | ![Irish Consumption Index Plot](Consumption_Index_Plot.png) |
-
----
-
-## 🛠️ Technical Details & Reproducibility
-
-This project is fully reproducible and was conducted in Python.
-
-### Data Sources
-All macroeconomic data, including GDP components, HICP (Inflation), and national accounts indices, were sourced from **Eurostat**. The raw data is located in the `/data` directory.
-
-### Project Files
-* **`analyze_macro_data.py`**: The main Python script that handles data loading, cleaning, manipulation, calculation of cumulative growth rates, and generation of all three output plots.
-* **`/data`**: Contains the raw CSV inputs.
-* **`requirements.txt`**: Lists all necessary Python packages.
-* **`*.png`**: The final output visualizations embedded above.
-
-### Environment Setup & Running the Analysis
-
-To replicate the project environment and analysis locally, follow these steps:
-
-1.  **Clone the Repository:**
-    ```bash
-    git clone [https://github.com/Mahir-100/Macro_Policy_Analysis_EU.git](https://github.com/Mahir-100/Macro_Policy_Analysis_EU.git)
-    cd Macro_Policy_Analysis_EU
-    ```
-
-2.  **Install Dependencies:** (Assumes you have Python and pip installed)
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-3.  **Run the Analysis Script:**
-    ```bash
-    python analyze_macro_data.py
-    ```
-    This script will execute the analysis and generate the three `.png` files in the root directory.
-
----
-
-## 📈 Skills Demonstrated
-
-* **Data Analysis & Cleaning (Pandas):** Handling real-world, messy macroeconomic data (Eurostat CSVs), performing necessary clean-up, and calculating time-series metrics (cumulative growth, indexing).
-* **Statistical Visualization (Matplotlib):** Creating professional scatter plots with trendlines and informative line charts for time-series comparison.
-* **Macroeconomic Context:** Applying core economic knowledge to interpret data (e.g., Irish GDP/GNP distortion) and structure the analysis.
-* **Reproducibility (Git & GitHub):** Version control and providing a clear pathway for others to replicate the final results.
+The charts are saved to `images/`.
