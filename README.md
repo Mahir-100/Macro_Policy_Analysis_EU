@@ -6,9 +6,11 @@ Did the European countries that increased government spending most after COVID a
 
 ## Findings
 
-**Higher spending growth did not go with higher inflation.** Between Q4 2019 and Q4 2022, the correlation between government spending growth and core inflation was -0.27, which is weak and slightly negative. Ireland had the largest spending increase (24.8%) and fairly low core inflation (7.8%). Czechia, Poland and Hungary had core inflation of over 23% with spending growth below 7%.
+**Higher spending growth did not go with higher inflation.** Between Q4 2019 and Q4 2022, the correlation between government spending growth and core inflation was -0.27, which is weak and slightly negative (95% interval: -0.48 to -0.04). Ireland had the largest spending increase (24.8%) and fairly low core inflation (7.8%). Czechia, Poland and Hungary had core inflation of over 23% with spending growth below 7%.
 
 ![Government spending growth against core inflation](images/Scatter_Plot.png)
+
+The result holds without Ireland (-0.25) and when I compare rankings instead of raw figures (-0.27), so it isn't down to one unusual country.
 
 This doesn't show that spending had no effect. It compares countries at one point in time and leaves out energy prices, exchange rates and other causes.
 

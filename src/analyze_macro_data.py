@@ -1,173 +1,117 @@
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
 import os
 
-# Set plotting style
-plt.style.use('ggplot')
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-# File paths, relative to this script
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = os.path.join(SCRIPT_DIR, '..', 'data')
-IMAGE_PATH = os.path.join(SCRIPT_DIR, '..', 'images')
+BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+DATA = os.path.join(BASE, 'data')
+IMAGES = os.path.join(BASE, 'images')
 
-FILE_IRELAND_EA = os.path.join(DATA_PATH, "ireland_ea.csv")
-FILE_INF = os.path.join(DATA_PATH, "inf.csv")
-FILE_GOV = os.path.join(DATA_PATH, "gov.csv")
+BLUE = '#257de0'
+ORANGE = '#f47230'
+GREY = '#666666'
 
-# The Eurostat exports are not UTF-8
-ENCODING_FIX = 'latin-1'
-
-
-# ==============================================================================
-# 1. The Irish Case: GDP and Consumption Indices
-# ==============================================================================
-
-# Load Ireland/Euro Area GDP and Consumption Indices
-df_ireland_ea = pd.read_csv(
-    FILE_IRELAND_EA,
-    header=0,
-    encoding=ENCODING_FIX
-)
-
-# Clean and set index
-# Columns are: [0: Quarter], [1: Ireland GDP], [2: Euro Area GDP], [3: Ireland Cons], [4: Euro Area Cons]
-df_ireland_ea = df_ireland_ea.rename(columns={df_ireland_ea.columns[0]: 'Quarter'})
-df_ireland_ea = df_ireland_ea.set_index('Quarter')
-df_ireland_ea = df_ireland_ea.dropna(axis=1, how='all')
-
-# Rename columns explicitly for clarity in plots
-df_ireland_ea.columns = [
-    'Ireland GDP Index (2008Q1=100)', 
-    'Euro Area GDP Index (2008Q1=100)', 
-    'Ireland Consumption Index (2008Q1=100)', 
-    'Euro Area Consumption Index (2008Q1=100)'
-]
-
-# Convert relevant columns to numeric
-for col in df_ireland_ea.columns:
-    df_ireland_ea[col] = pd.to_numeric(df_ireland_ea[col], errors='coerce')
+plt.rcParams.update({
+    'font.size': 11,
+    'axes.spines.top': False,
+    'axes.spines.right': False,
+    'axes.edgecolor': '#bbbbbb',
+    'axes.grid': True,
+    'axes.axisbelow': True,
+    'grid.color': '#e6e6e6',
+    'xtick.color': GREY,
+    'ytick.color': GREY,
+    'axes.titlelocation': 'left',
+    'axes.titlesize': 13,
+})
 
 
-# --- Plot 1: GDP Index (2008-Q1=100) ---
-plt.figure(figsize=(12, 6))
-df_ireland_ea.iloc[:, 0].plot(label='Ireland GDP Index (2008Q1=100)')
-df_ireland_ea.iloc[:, 1].plot(label='Euro Area GDP Index (2008Q1=100)')
-plt.title('GDP Index: Ireland vs. Euro Area (2008Q1=100)', fontsize=16)
-plt.xlabel('Quarter', fontsize=12)
-plt.ylabel('Index (2008Q1=100)', fontsize=12)
-plt.legend()
-plt.xticks(rotation=45, ha='right')
-plt.grid(True)
-plt.tight_layout()
-plt.savefig(os.path.join(IMAGE_PATH, 'GDP_Index_Plot.png'))
-plt.close()
+def read_eurostat(name):
+    # The Eurostat exports are not UTF-8
+    return pd.read_csv(os.path.join(DATA, name), encoding='latin-1')
 
 
-# --- Plot 2: Consumption Index (2008-Q1=100) ---
-plt.figure(figsize=(12, 6))
-df_ireland_ea.iloc[:, 2].plot(label='Ireland Consumption Index (2008Q1=100)')
-df_ireland_ea.iloc[:, 3].plot(label='Euro Area Consumption Index (2008Q1=100)')
-plt.title('Consumption Index: Ireland vs. Euro Area (2008Q1=100)', fontsize=16)
-plt.xlabel('Quarter', fontsize=12)
-plt.ylabel('Index (2008Q1=100)', fontsize=12)
-plt.legend()
-plt.xticks(rotation=45, ha='right')
-plt.grid(True)
-plt.tight_layout()
-plt.savefig(os.path.join(IMAGE_PATH, 'Consumption_Index_Plot.png'))
-plt.close()
+def save(fig, name):
+    fig.tight_layout()
+    fig.savefig(os.path.join(IMAGES, name), dpi=150)
+    plt.close(fig)
 
 
-# ==============================================================================
-# 2. Scatter Plot: Core Inflation vs. Cumulative Government Spending Growth
-# ==============================================================================
+# --- 1. Ireland and the euro area, GDP and consumption (2008 Q1 = 100) ---
 
-# Load Inflation Data
-df_inf = pd.read_csv(FILE_INF, header=0, encoding=ENCODING_FIX)
-
-# Load Government Spending Data
-df_gov = pd.read_csv(FILE_GOV, header=0, encoding=ENCODING_FIX)
+ireland = read_eurostat('ireland_ea.csv').dropna(axis=1, how='all')
+ireland.columns = ['quarter', 'gdp_ie', 'gdp_ea', 'cons_ie', 'cons_ea']
+ireland = ireland.set_index('quarter').apply(pd.to_numeric, errors='coerce').dropna()
 
 
-# --- Data Cleaning and Merging ---
-
-# 1. Government Spending Data (gov.csv)
-df_gov = df_gov.rename(columns={df_gov.columns[0]: 'Country'})
-# Filter for countries, excluding aggregates (which are the first 7 rows)
-df_gov = df_gov.iloc[7:].copy()
-# Extract the cumulative growth rate (4th column, index 3)
-df_gov['G_EXP_Growth'] = pd.to_numeric(df_gov.iloc[:, 3], errors='coerce')
-df_gov = df_gov[['Country', 'G_EXP_Growth']].dropna()
-
-
-# 2. Inflation Data (inf.csv)
-df_inf = df_inf.rename(columns={df_inf.columns[0]: 'Country'})
-# The relevant cumulative growth is in the 6th column (index 5)
-df_inf['INF_Growth'] = pd.to_numeric(df_inf.iloc[:, 5], errors='coerce')
-df_inf = df_inf[['Country', 'INF_Growth']].dropna()
-
-
-# 3. Merge the two datasets
-df_combined = pd.merge(df_gov, df_inf, on='Country', how='inner')
-
-# Extract final data arrays
-countries = df_combined['Country'].values
-gov = df_combined['G_EXP_Growth'].values
-inf = df_combined['INF_Growth'].values
+def index_chart(ie, ea, title, filename):
+    fig, ax = plt.subplots(figsize=(9, 5))
+    x = range(len(ireland))
+    for col, colour, name, dy in [(ie, BLUE, 'Ireland', 6), (ea, ORANGE, 'Euro area', -6)]:
+        ax.plot(x, ireland[col], color=colour, linewidth=2, label=name)
+        ax.annotate(f'{name} {ireland[col].iloc[-1]:.0f}', (len(ireland) - 1, ireland[col].iloc[-1]),
+                    xytext=(8, dy), textcoords='offset points', va='center')
+    ticks = [i for i, q in enumerate(ireland.index) if q.endswith('Q1')][::2]
+    ax.set_xticks(ticks, [ireland.index[i][:4] for i in ticks])
+    ax.set_xlim(0, len(ireland) + 7)
+    ax.set_ylim(80, 180)
+    ax.set_ylabel('Index, 2008 Q1 = 100')
+    ax.set_title(title)
+    ax.legend(loc='upper left', frameon=False)
+    save(fig, filename)
 
 
-# --- Perform Linear Regression (Using numpy) ---
-fit = np.polyfit(gov, inf, 1)
-slope = fit[0]
-intercept = fit[1]
-fit_fn = np.poly1d(fit)
-x_range = np.linspace(min(gov), max(gov), 100)
-y_range = fit_fn(x_range)
+index_chart('gdp_ie', 'gdp_ea', 'GDP', 'GDP_Index_Plot.png')
+index_chart('cons_ie', 'cons_ea', 'Household consumption', 'Consumption_Index_Plot.png')
 
 
-# --- Create Scatter Plot ---
-plt.figure(figsize=(12, 8))
-plt.scatter(gov, inf, s=100, alpha=0.7, edgecolors='k', zorder=2)
+# --- 2. Government spending growth and core inflation, 2019 Q4 to 2022 Q4 ---
 
-# Add the regression line
-plt.plot(
-    x_range, y_range,
-    color='red',
-    linestyle='--',
-    linewidth=2,
-    zorder=1,
-    label=f'Trendline (y = {slope:.2f}x + {intercept:.2f})'
-)
+gov = read_eurostat('gov.csv').iloc[7:]  # the first 7 rows are EU and euro area totals
+gov = pd.DataFrame({'country': gov.iloc[:, 0],
+                    'spending': pd.to_numeric(gov.iloc[:, 3], errors='coerce')}).dropna()
 
-# Add country labels for specific points
-labeled_countries = ['Ireland', 'Germany', 'Spain', 'Bulgaria', 'Czechia', 'Greece', 'Estonia']
-for i, country in enumerate(countries):
-    if country in labeled_countries:
-        plt.annotate(
-            country,
-            (gov[i], inf[i]),
-            textcoords="offset points",
-            xytext=(5,-5),
-            ha='left',
-            fontsize=9
-        )
+inf = read_eurostat('inf.csv')
+inf = pd.DataFrame({'country': inf.iloc[:, 0],
+                    'inflation': pd.to_numeric(inf.iloc[:, 5], errors='coerce')}).dropna()
 
-# Add labels and title
-plt.title('Cumulative Government Spending Growth vs. Core Inflation (2019 Q4 - 2022 Q4)', fontsize=14)
-plt.xlabel('Cumulative Government Spending Growth (%)', fontsize=12)
-plt.ylabel('Cumulative Core Inflation Growth (%)', fontsize=12)
-plt.legend()
-plt.grid(True)
-plt.tight_layout()
-plt.savefig(os.path.join(IMAGE_PATH, 'Scatter_Plot.png'))
-plt.close()
+df = gov.merge(inf, on='country')
+slope, intercept = np.polyfit(df['spending'], df['inflation'], 1)
 
-# Regression results
-print("\n--- Final Regression Results (INF vs. G_EXP) ---")
-print(f"Slope (Impact of G_EXP): {slope:.3f}")
-print(f"Intercept: {intercept:.3f}")
-print(f"Correlation: {np.corrcoef(gov, inf)[0, 1]:.2f} ({len(countries)} countries)")
+fig, ax = plt.subplots(figsize=(9, 6))
+ax.scatter(df['spending'], df['inflation'], s=70, color=BLUE, edgecolors='white', linewidths=1.5, zorder=3)
+x = np.array([df['spending'].min(), df['spending'].max()])
+ax.plot(x, slope * x + intercept, color=GREY, linestyle='--', linewidth=1.5)
+ax.annotate('Line of best fit', (12, slope * 12 + intercept), xytext=(0, 8),
+            textcoords='offset points', color=GREY)
 
-# Final success message
-print("\nPlots generated successfully: GDP_Index_Plot.png, Consumption_Index_Plot.png, Scatter_Plot.png")
+labels = ['Ireland', 'Germany', 'Spain', 'Bulgaria', 'Czechia', 'Greece', 'Estonia', 'Switzerland', 'Slovakia']
+for row in df[df['country'].isin(labels)].itertuples():
+    offset = (0, -17) if row.country == 'Ireland' else (8, -4)
+    ax.annotate(row.country, (row.spending, row.inflation), xytext=offset, textcoords='offset points',
+                ha='center' if row.country == 'Ireland' else 'left', fontsize=10)
+
+ax.set_xlim(-5, 28)
+ax.set_ylim(0, 26)
+ax.set_xlabel('Government spending growth (%)')
+ax.set_ylabel('Core inflation (%)')
+ax.set_title('Government spending growth and core inflation, 2019 Q4 to 2022 Q4')
+save(fig, 'Scatter_Plot.png')
+
+
+# --- 3. Does the result hold up? ---
+
+def pearson(d):
+    return d['spending'].corr(d['inflation'])
+
+
+rng = np.random.default_rng(1)
+boot = [pearson(df.iloc[rng.integers(0, len(df), len(df))]) for _ in range(5000)]
+low, high = np.percentile(boot, [2.5, 97.5])
+
+print(f'Countries: {len(df)}')
+print(f'Best fit: inflation = {slope:.2f} x spending growth + {intercept:.2f}')
+print(f'Correlation: {pearson(df):.2f} (95% bootstrap interval {low:.2f} to {high:.2f})')
+print(f'Correlation of ranks: {pearson(df.rank(numeric_only=True)):.2f}')
+print(f"Correlation without Ireland: {pearson(df[df['country'] != 'Ireland']):.2f}")
